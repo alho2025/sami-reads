@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>كلمات سامي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Scheherazade+New:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;background:#fff8e1;color:#222;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.amiri{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif}
+header{padding:12px 16px;text-align:center;font-size:24px;color:#555}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+
+/* home: section cards */
+#sections{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:12px;padding:6px 14px 14px;overflow-y:auto;min-height:0}
+#sections button{border:none;border-radius:22px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 6px 6px;min-height:0;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
+#sections button:nth-child(5),#sections button:nth-child(8){grid-column:1 / -1}
+#sections .t{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;font-size:min(8.5vw,5.2vh,40px);line-height:1.45}
+#sections .n{font-size:16px;color:#888}
+#sections .star{font-size:15px;color:#ef6c00}
+
+/* stories picker */
+#storyCards{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 14px 14px;overflow-y:auto;min-height:0}
+#storyCards button{border:none;border-radius:22px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;min-height:110px;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
+#storyCards button:last-child:nth-child(odd){grid-column:1 / -1}
+#storyCards .t{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;font-size:min(6.5vw,4.2vh,32px);line-height:1.45;text-align:center}
+#storyCards .n{font-size:15px;color:#888}
+#moralTag{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;font-size:22px;color:#c9a227;text-align:center;line-height:1.4}
+#word.moral{color:#c9a227!important}
+.dammatan{display:inline-block;position:relative;width:0;height:0;vertical-align:baseline;overflow:visible;pointer-events:none}
+.dammatan>i{position:absolute;left:0;bottom:.55em;transform:translateX(-50%);display:inline-flex;flex-direction:row;align-items:center;gap:2px;font-size:.55em;line-height:1;font-style:normal;font-weight:700;font-family:'Times New Roman','Traditional Arabic','Arial',serif;white-space:nowrap;color:inherit}
+.dammatan>i>span{display:inline-block;line-height:1}
+
+
+/* reader */
+.card{flex:1;margin:12px 14px;background:#fff;border-radius:28px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 12px;overflow:visible;min-height:0}
+#secTitle{font-size:18px;color:#999}
+#stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;overflow:visible}
+#word{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;font-weight:700;font-size:min(34vw,200px);line-height:1.85;text-align:center;max-width:100%;overflow:visible}
+#count{font-size:20px;color:#888}
+
+/* syllables */
+#syl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 40px;width:100%}
+.sb{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;font-weight:700;padding:0 4px;line-height:1.7}
+.join{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:26px;padding:14px 44px;border:none;border-radius:20px;background:#2e7d32;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.join.on{background:#8d6e63}
+#joined{font-family:'Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;font-weight:700;line-height:1.6;text-align:center;min-height:1.6em;padding:0 24px;visibility:hidden}
+#joined.show{visibility:visible}
+.extra{display:none;justify-content:center;padding:0 14px 12px}
+.extra.on{display:flex}
+.extra button{min-width:55%}
+.shuffle{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:24px;padding:12px 40px;border:none;border-radius:20px;background:#6a1b9a;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+
+.nav{display:flex;gap:10px;padding:0 14px 18px}
+.nav button{flex:1;padding:18px 0;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:22px;border:none;border-radius:18px;color:#fff}
+.prev{background:#ef6c00}.home{background:#607d8b}.next{background:#1565c0}
+.nav button:disabled{opacity:.35}
+.blue{color:#1a3a9c}.red{color:#d32f2f}
+</style>
+</head>
+<body>
+<div id="home" class="screen on">
+  <header>سَامِي يَقْرَأُ</header>
+  <div id="sections"></div>
+</div>
+
+<div id="storiesPick" class="screen">
+  <header>قِصَصٌ عَالَمِيَّةٌ</header>
+  <div id="storyCards"></div>
+  <div class="nav">
+    <button class="home" onclick="goHome()">الرئيسية</button>
+  </div>
+</div>
+
+<div id="read" class="screen">
+  <div class="card">
+    <div id="secTitle"></div>
+    <div id="stage"></div>
+    <div id="count" dir="ltr"></div>
+  </div>
+  <div class="extra" id="extra"><button class="shuffle" id="shuffleBtn" onclick="reshuffle()">خَلْط</button></div>
+  <div class="nav">
+    <button class="prev" id="prev" onclick="move(-1)">→ رجوع</button>
+    <button class="home" id="readHome" onclick="goHome()">الرئيسية</button>
+    <button class="next" id="next" onclick="move(1)">التالي ←</button>
+  </div>
+</div>
+
+<script>
+/* ===== 1. كلمات بالفتحة (كما في الملف الأصلي تماماً) ===== */
+const FATHA=["جَلَسَ","رَسَمَ","قَرَأَ","دَخَلَ","خَرَجَ","حَمَلَ","غَسَلَ","نَظَرَ","وَقَفَ","رَجَعَ","سَبَحَ","قَفَزَ","طَبَخَ","طَلَبَ","وَجَدَ","سَأَلَ","مَسَحَ","نَجَحَ","حَرَسَ","عَبَرَ","وَزَنَ","رَأَسَ","أَكَلَ","دَرَجَ","زَرَعَ","رَفَعَ","وَدَعَ","رَكَعَ","دَبَغَ","رَزَقَ","بَرَدَ","ذَكَرَ","زَأَرَ","رَدَمَ","وَكَلَ","ذَبَحَ","رَأَفَ","ثَرَدَ","هَبَطَ","تَرَبَ","بَرَزَ","هَرَمَ","وَهَبَ","رَفَضَ","فَتَحَ","رَدَعَ","شَكَرَ","رَبَطَ","ذَهَبَ","دَهَنَ","كَتَبَ","دَفَعَ","فَرَشَ","رَقَصَ","فَرَضَ","طَرَقَ"];
+
+/* ===== 2. كلمات بالكسرة ===== */
+const KASRA=["نَسِيَ","لَمِسَ","رَضِيَ","بَقِيَ","قَوِيَ","بِنْتٌ","أَمِنَ","سَعِدَ","غَرِقَ","تَبِعَ","لَحِقَ","قَدِمَ","رِجْلٌ","نَضِجَ","حَمِدَ","طِفْلٌ","قِطَّةٌ","خَطِفَ","هِرَّةٌ","رَحِمَ","شَرِبَ","فَهِمَ","لَعِبَ","سَمِعَ","رَكِبَ","فَرِحَ","تَعِبَ","عَلِمَ","حَزِنَ","لَبِسَ","ضَحِكَ","حَفِظَ","قَبِلَ","غَضِبَ","نَدِمَ","مَرِضَ","رَبِحَ","خَسِرَ","عَطِشَ","شَبِعَ","عَمِلَ","كَرِهَ","حَذِرَ","خَجِلَ","صَعِدَ","عَجِزَ","رَغِبَ","نَشِطَ","سَلِمَ","قَلِقَ"];
+
+/* ===== 3. كلمتان ===== */
+const TWO=["رَكِبَ سَامِي",
+"جَرَى الْحِصَانُ",
+"هَذَا فَرَسِي",
+"أُحِبُّ الْخَيْلَ",
+"نَادِي الْعَادِيَاتِ",
+"لُولَا قِطَّةٌ",
+"فُوفَا قِطٌّ",
+"نَامَتْ لُولَا",
+"لَعِبَ فُوفَا",
+"أَطْعَمَ لُولَا",
+"هَذَا رُوبُوتٌ",
+"صَنَعَ رُوبُوتًا",
+"أَجْرَى تَجْرِبَةً",
+"نَجَحَتِ التَّجْرِبَةُ",
+"رَكِبَ الْفَرَسَ",
+"قَفَزَ الْمُهْرُ",
+"لَعِبَ آدَمُ",
+"آدَمُ أَخِي",
+"ذَهَبَ لِلنَّادِي",
+"فُوفَا يَلْعَبُ",
+"ذَهَبَ أَبِي",
+"جَاءَتْ أُمِّي",
+"لَعِبَ سَامِي",
+"أَكَلَ الْوَلَدُ",
+"شَرِبَ الْحَلِيبَ",
+"قَرَأَ الْكِتَابَ",
+"فَتَحَ الْبَابَ",
+"غَسَلَ يَدَهُ",
+"نَامَ الطِّفْلُ",
+"رَسَمَ سَامِي",
+"كَتَبَ الدَّرْسَ",
+"رَكِبَ الْحِصَانَ",
+"حَمَلَ الْحَقِيبَةَ",
+"هَذَا بَيْتِي",
+"هَذِهِ قِطَّةٌ",
+"أَبِي طَبِيبٌ",
+"ضَحِكَ الْوَلَدُ",
+"دَخَلَ الْفَصْلَ",
+"خَرَجَ أَخِي",
+"شَرِبَ الْمَاءَ",
+"لَبِسَ الْقَمِيصَ",
+"سَمِعَ الصَّوْتَ",
+"زَارَ جَدِّي",
+"أَكَلَتِ الْبِنْتُ",
+"نَجَحَ سَامِي"];
+
+/* ===== 4. جملة من ثلاث كلمات ===== */
+const THREE=["رَكِبَ سَامِي الْحِصَانَ",
+"لُولَا قِطَّةٌ جَمِيلَةٌ",
+"فُوفَا يَلْعَبُ مَعِي",
+"ذَهَبَ سَامِي لِلنَّادِي",
+"أَحَبَّ سَامِي الْخَيْلَ",
+"رَسَمَ سَامِي حِصَانًا",
+"صَنَعَ سَامِي رُوبُوتًا",
+"أَجْرَى سَامِي تَجْرِبَةً",
+"نَامَتْ لُولَا هَادِئَةً",
+"أَطْعَمَ سَامِي فُوفَا",
+"ضَحِكَ آدَمُ كَثِيرًا",
+"هَذَا رُوبُوتُ سَامِي",
+"شَرِبَتْ لُولَا الْحَلِيبَ",
+"لَعِبَ فُوفَا بِالْكُرَةِ",
+"رَكِبَ سَامِي الْفَرَسَ",
+"نَجَحَتْ تَجْرِبَةُ سَامِي",
+"لَاعَبَ سَامِي آدَمَ",
+"سَامِي يُحِبُّ الرُّوبُوتَ",
+"مَشَّطَ سَامِي الْحِصَانَ",
+"آدَمُ أَخِي الصَّغِيرُ",
+"كَتَبَ سَامِي الدَّرْسَ",
+"أَكَلَ الْقِطُّ السَّمَكَ",
+"شَرِبَ الْوَلَدُ الْحَلِيبَ",
+"لَعِبَ سَامِي بِالْكُرَةِ",
+"قَرَأَ سَامِي الْكِتَابَ",
+"فَتَحَ أَبِي الْبَابَ",
+"غَسَلَتْ أُمِّي الصَّحْنَ",
+"رَسَمَ الْوَلَدُ بَيْتًا",
+"رَكِبَ سَامِي الدَّرَّاجَةَ",
+"نَامَ الطِّفْلُ مُبَكِّرًا",
+"حَمَلَ سَامِي الْحَقِيبَةَ",
+"سَقَتْ أُمِّي الزَّرْعَ",
+"أَكَلَ سَامِي التُّفَّاحَةَ",
+"شَرِبَتِ الْبِنْتُ الْعَصِيرَ",
+"دَخَلَ الْمُعَلِّمُ الْفَصْلَ",
+"خَرَجَ الْوَلَدُ مَسْرُورًا",
+"ضَحِكَ سَامِي كَثِيرًا",
+"سَمِعَ سَامِي الصَّوْتَ",
+"لَبِسَ سَامِي الْقَمِيصَ",
+"رَفَعَ الْوَلَدُ يَدَهُ",
+"جَلَسَ سَامِي هَادِئًا",
+"أَحَبَّ سَامِي الْقِرَاءَةَ",
+"زَرَعَ أَبِي شَجَرَةً",
+"غَسَلَ سَامِي وَجْهَهُ",
+"مَسَحَ سَامِي السَّبُّورَةَ"];
+
+/* ===== 5. التقطيع والتركيب — مقاطع مكتوبة يدوياً =====
+   w = الكلمة كما تُكتب (في زر التجميع) ، s = المقاطع كما تُنطق
+   solar = لام شمسية (تُكتب ولا تُنطق) */
+const SYL=[
+ {w:"فَرَسٌ",s:["فَ","رَ","سٌ"]},
+ {w:"خَيْلٌ",s:["خَيْ","لٌ"]},
+ {w:"رُوبُوتٌ",s:["رُو","بُو","تٌ"]},
+ {w:"لُولَا",s:["لُو","لَا"]},
+ {w:"فُوفَا",s:["فُو","فَا"]},
+ {w:"مُهْرٌ",s:["مُهْ","رٌ"]},
+ {w:"تَجْرِبَةٌ",s:["تَجْ","رِ","بَ","ةٌ"]},
+ {w:"الْحِصَانُ",s:["اَلْ","حِ","صَا","نُ"]},
+ {w:"بَقَرَةٌ",s:["بَ","قَ","رَ","ةٌ"]},
+ {w:"شَجَرَةٌ",s:["شَ","جَ","رَ","ةٌ"]},
+ {w:"زَهْرَةٌ",s:["زَهْ","رَ","ةٌ"]},
+ {w:"كُرَةٌ",s:["كُ","رَ","ةٌ"]},
+ {w:"آدَمُ",s:["آ","دَ","مُ"]},
+ {w:"بَطَّةٌ",s:["بَطْ","طَ","ةٌ"]},
+ {w:"الدَّارُ",s:["اَدْ","دَا","رُ"],solar:true},
+ {w:"كَتَبَ",s:["كَ","تَ","بَ"]},
+ {w:"أَكَلَ",s:["أَ","كَ","لَ"]},
+ {w:"ذَهَبَ",s:["ذَ","هَ","بَ"]},
+ {w:"جَلَسَ",s:["جَ","لَ","سَ"]},
+ {w:"رَسَمَ",s:["رَ","سَ","مَ"]},
+ {w:"فَتَحَ",s:["فَ","تَ","حَ"]},
+ {w:"دَخَلَ",s:["دَ","خَ","لَ"]},
+ {w:"خَرَجَ",s:["خَ","رَ","جَ"]},
+ {w:"قَرَأَ",s:["قَ","رَ","أَ"]},
+ {w:"شَكَرَ",s:["شَ","كَ","رَ"]},
+ {w:"حَمَلَ",s:["حَ","مَ","لَ"]},
+ {w:"غَسَلَ",s:["غَ","سَ","لَ"]},
+ {w:"نَظَرَ",s:["نَ","ظَ","رَ"]},
+ {w:"وَقَفَ",s:["وَ","قَ","فَ"]},
+ {w:"شَرِبَ",s:["شَ","رِ","بَ"]},
+ {w:"لَعِبَ",s:["لَ","عِ","بَ"]},
+ {w:"سَمِعَ",s:["سَ","مِ","عَ"]},
+ {w:"فَرِحَ",s:["فَ","رِ","حَ"]},
+ {w:"ضَحِكَ",s:["ضَ","حِ","كَ"]},
+ {w:"لَبِسَ",s:["لَ","بِ","سَ"]},
+ {w:"وَلَدٌ",s:["وَ","لَ","دٌ"]},
+ {w:"قَلَمٌ",s:["قَ","لَ","مٌ"]},
+ {w:"أَسَدٌ",s:["أَ","سَ","دٌ"]},
+ {w:"جَمَلٌ",s:["جَ","مَ","لٌ"]},
+ {w:"عِنَبٌ",s:["عِ","نَ","بٌ"]},
+ {w:"سَمَكٌ",s:["سَ","مَ","كٌ"]},
+ {w:"بَابٌ",s:["بَا","بٌ"]},
+ {w:"دَارٌ",s:["دَا","رٌ"]},
+ {w:"نَارٌ",s:["نَا","رٌ"]},
+ {w:"فِيلٌ",s:["فِي","لٌ"]},
+ {w:"تِينٌ",s:["تِي","نٌ"]},
+ {w:"سُوقٌ",s:["سُو","قٌ"]},
+ {w:"نُورٌ",s:["نُو","رٌ"]},
+ {w:"كِتَابٌ",s:["كِ","تَا","بٌ"]},
+ {w:"حِصَانٌ",s:["حِ","صَا","نٌ"]},
+ {w:"كَبِيرٌ",s:["كَ","بِي","رٌ"]},
+ {w:"جَمِيلٌ",s:["جَ","مِي","لٌ"]},
+ {w:"بَيْتٌ",s:["بَيْ","تٌ"]},
+ {w:"يَوْمٌ",s:["يَوْ","مٌ"]},
+ {w:"مَكْتَبٌ",s:["مَكْ","تَ","بٌ"]},
+ {w:"مَلْعَبٌ",s:["مَلْ","عَ","بٌ"]},
+ {w:"مَسْجِدٌ",s:["مَسْ","جِ","دٌ"]},
+ {w:"قِطَّةٌ",s:["قِطْ","طَ","ةٌ"]},
+ {w:"سُكَّرٌ",s:["سُكْ","كَ","رٌ"]},
+ {w:"مُدَرِّسٌ",s:["مُ","دَرْ","رِ","سٌ"]},
+ {w:"الْقَمَرُ",s:["اَلْ","قَ","مَ","رُ"]},
+ {w:"الْبَيْتُ",s:["اَلْ","بَيْ","تُ"]},
+ {w:"الشَّمْسُ",s:["اَشْ","شَمْ","سُ"],solar:true},
+ {w:"النَّجْمُ",s:["اَنْ","نَجْ","مُ"],solar:true},
+ {w:"عَلَى",s:["عَ","لَى"]}
+];
+
+/* ===== 6. الحروف ===== */
+const LETTERS=["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+const HARAKAT=["َ","ُ","ِ"];
+/* الهمزة مع الكسرة تُكتب تحت الألف: إِ */
+const withVowel=(l,v)=>(l==="أ"&&v==="ِ")?"إِ":l+v;
+
+/* ===== 7. المدود ===== */
+const MADUD=[];
+LETTERS.forEach(l=>{MADUD.push(l+"َا");MADUD.push(l+"ُو");MADUD.push(withVowel(l,"ِ")+"ي")});
+
+/* ===== 8. قصص عالمية قصيرة — جملة واحدة في كل مرة ===== */
+const STORIES_RAW=[
+ {title:"الْأَرْنَبُ وَالسُّلَحْفَاةُ",moral:"الصَّبْرُ خَيْرٌ مِنَ الْعَجَلَةِ",lines:[
+  "كَانَ هُنَاكَ أَرْنَبٌ سَرِيعٌ",
+  "وَكَانَتْ هُنَاكَ سُلَحْفَاةٌ بَطِيئَةٌ",
+  "سَخِرَ الْأَرْنَبُ مِنَ السُّلَحْفَاةِ",
+  "قَالَ: أَنَا أَسْرَعُ مِنْكِ",
+  "قَالَتِ السُّلَحْفَاةُ: هَيَّا نَتَسَابَقُ",
+  "بَدَأَتِ الْمُسَابَقَةُ",
+  "رَكَضَ الْأَرْنَبُ بِسُرْعَةٍ كَبِيرَةٍ",
+  "وَمَشَتِ السُّلَحْفَاةُ بِبُطْءٍ",
+  "نَامَ الْأَرْنَبُ تَحْتَ شَجَرَةٍ",
+  "وَصَلَتِ السُّلَحْفَاةُ إِلَى النِّهَايَةِ أَوَّلًا",
+  "فَازَتِ السُّلَحْفَاةُ لِأَنَّهَا صَبَرَتْ",
+  "نَدِمَ الْأَرْنَبُ عَلَى غُرُورِهِ"
+ ]},
+ {title:"ذَاتُ الرِّدَاءِ الْأَحْمَرِ",moral:"لَا تَتَكَلَّمْ مَعَ الْغُرَبَاءِ",lines:[
+  "كَانَتْ هُنَاكَ بِنْتٌ صَغِيرَةٌ",
+  "كَانَتْ تَلْبَسُ رِدَاءً أَحْمَرَ",
+  "قَالَتْ أُمُّهَا: اِذْهَبِي إِلَى جَدَّتِكِ",
+  "خُذِي مَعَكِ هَذَا الطَّعَامَ",
+  "مَشَتِ الْبِنْتُ فِي الْغَابَةِ",
+  "قَابَلَهَا ذِئْبٌ كَبِيرٌ",
+  "سَأَلَهَا: أَيْنَ تَذْهَبِينَ؟",
+  "قَالَتْ: أَذْهَبُ إِلَى بَيْتِ جَدَّتِي",
+  "سَبَقَهَا الذِّئْبُ إِلَى الْبَيْتِ",
+  "جَاءَ صَيَّادٌ شُجَاعٌ فِي الْوَقْتِ الْمُنَاسِبِ",
+  "أَنْقَذَ الصَّيَّادُ الْبِنْتَ وَجَدَّتَهَا",
+  "عَادَتِ الْبِنْتُ سَالِمَةً إِلَى بَيْتِهَا"
+ ]},
+ {title:"الْخَنَازِيرُ الثَّلَاثَةُ",moral:"الْعَمَلُ الْمُتْقَنُ يَحْمِي صَاحِبَهُ",lines:[
+  "كَانَ هُنَاكَ ثَلَاثَةُ خَنَازِيرٍ صَغِيرَةٍ",
+  "بَنَى الْخِنْزِيرُ الْأَوَّلُ بَيْتًا مِنَ الْقَشِّ",
+  "بَنَى الْخِنْزِيرُ الثَّانِي بَيْتًا مِنَ الْخَشَبِ",
+  "بَنَى الْخِنْزِيرُ الثَّالِثُ بَيْتًا مِنَ الطُّوبِ",
+  "جَاءَ ذِئْبٌ جَائِعٌ إِلَى الْبُيُوتِ",
+  "نَفَخَ الذِّئْبُ عَلَى بَيْتِ الْقَشِّ",
+  "فَسَقَطَ بَيْتُ الْقَشِّ سَرِيعًا",
+  "نَفَخَ الذِّئْبُ عَلَى بَيْتِ الْخَشَبِ",
+  "فَسَقَطَ بَيْتُ الْخَشَبِ أَيْضًا",
+  "نَفَخَ الذِّئْبُ عَلَى بَيْتِ الطُّوبِ",
+  "لَكِنَّ بَيْتَ الطُّوبِ لَمْ يَسْقُطْ",
+  "نَجَتِ الْخَنَازِيرُ دَاخِلَ الْبَيْتِ الْقَوِيِّ"
+ ]},
+ {title:"الذَّهَبِيَّةُ وَالدِّبَبَةُ",moral:"لَا نَدْخُلُ بَيْتًا بِغَيْرِ إِذْنٍ",lines:[
+  "كَانَتْ هُنَاكَ بِنْتٌ اسْمُهَا الذَّهَبِيَّةُ",
+  "دَخَلَتْ بَيْتًا فِي وَسَطِ الْغَابَةِ",
+  "رَأَتْ ثَلَاثَةَ صُحُونٍ مِنَ الطَّعَامِ",
+  "ذَاقَتِ الصَّحْنَ الصَّغِيرَ",
+  "فَوَجَدَتِ الطَّعَامَ لَذِيذًا جِدًّا",
+  "رَأَتْ ثَلَاثَ كَرَاسِيَّ فِي الْغُرْفَةِ",
+  "جَلَسَتْ عَلَى الْكُرْسِيِّ الصَّغِيرِ",
+  "ثُمَّ رَأَتْ ثَلَاثَ أَسِرَّةٍ",
+  "نَامَتْ عَلَى السَّرِيرِ الصَّغِيرِ",
+  "عَادَتِ الدِّبَبَةُ الثَّلَاثَةُ إِلَى الْبَيْتِ",
+  "فَاسْتَيْقَظَتِ الذَّهَبِيَّةُ خَائِفَةً",
+  "وَرَكَضَتْ مُسْرِعَةً إِلَى بَيْتِهَا"
+ ]},
+ {title:"الْبَطَّةُ الْقَبِيحَةُ",moral:"لَا نَحْكُمُ عَلَى أَحَدٍ مِنْ مَظْهَرِهِ",lines:[
+  "انْفَقَسَتْ بَيْضَةٌ كَبِيرَةٌ فِي الْعُشِّ",
+  "خَرَجَتْ مِنْهَا بَطَّةٌ مُخْتَلِفَةٌ",
+  "قَالَتْ لَهَا الْبَطَّاتُ: أَنْتِ قَبِيحَةٌ",
+  "حَزِنَتِ الْبَطَّةُ الصَّغِيرَةُ كَثِيرًا",
+  "تَرَكَتِ الْبُحَيْرَةَ وَحِيدَةً",
+  "مَرَّ عَلَيْهَا شِتَاءٌ بَارِدٌ",
+  "ثُمَّ جَاءَ الرَّبِيعُ الْجَمِيلُ",
+  "نَظَرَتْ فِي مَاءِ الْبُحَيْرَةِ",
+  "رَأَتْ طَائِرَةً بَيْضَاءَ جَمِيلَةً",
+  "عَرَفَتْ أَنَّهَا هِيَ تِلْكَ الطَّائِرَةُ",
+  "فَقَدْ صَارَتْ بَجْعَةً جَمِيلَةً",
+  "وَفَرِحَتْ فَرَحًا عَظِيمًا"
+ ]}
+];
+const SECTIONS=[
+ {id:"fatha",title:"كَلِمَاتٌ بِالْفَتْحَةِ",type:"list",items:FATHA,size:"xl"},
+ {id:"kasra",title:"كَلِمَاتٌ بِالْكَسْرَةِ",type:"list",items:KASRA,size:"xl"},
+ {id:"two",title:"كَلِمَتَانِ",type:"list",items:TWO,size:"l"},
+ {id:"three",title:"جُمْلَةٌ مِنْ ثَلَاثِ كَلِمَاتٍ",type:"list",items:THREE,size:"m"},
+ {id:"syl",title:"التَّقْطِيعُ وَالتَّرْكِيبُ",type:"syl",items:SYL,star:true},
+ {id:"letters",title:"الْحُرُوفُ (اخْتِبَارٌ)",type:"letters",items:LETTERS},
+ {id:"madud",title:"الْمُدُودُ (اخْتِبَارٌ)",type:"madud",items:MADUD},
+ {id:"stories",title:"قِصَصٌ عَالَمِيَّةٌ",type:"storiesPick",items:STORIES_RAW}
+];
+
+const color=n=>(Math.floor(n/9)%2?"red":"blue");
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+/* تنوين الضم للأطفال: ضمتان واضحتان بدل ٌ */
+function escHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+/* تنوين ضم: ضمتان جنب بعض (أشكال معزولة) وليس فوق بعض */
+function vocalizeHtml(s){
+  s=String(s).replace(/\u064F\u064F/g,"\u064C");
+  s=escHtml(s);
+  /* لا نلفّ الحرف بـ span حتى لا ينكسر اتصال الحروف؛ علامة بعرض 0 بعد الحرف */
+  const mark='<span class="dammatan" aria-label="تنوين ضم"><i><span>&#xfe78;</span><span>&#xfe78;</span></i></span>';
+  return s.replace(/([\u0621-\u064A])(\u0651)?\u064C/g,function(_,ch,sh){
+    return ch+(sh||'')+mark;
+  }).replace(/\u064C/g,mark);
+}
+function fillVocalized(el,s){el.innerHTML=vocalizeHtml(s)}
+function showTashkeel(s){return String(s).replace(/\u064C/g,"\u064F\u064F")}
+
+/* home */
+const homeEl=document.getElementById('home'),readEl=document.getElementById('read'),storiesEl=document.getElementById('storiesPick');
+const secBox=document.getElementById('sections'),storyCards=document.getElementById('storyCards');
+SECTIONS.forEach((s,k)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span class="t '+color(k*9)+'"></span><span class="n"></span>'+(s.star?'<span class="star">★ الأهم</span>':'');
+  fillVocalized(b.querySelector('.t'),s.title);
+  b.querySelector('.n').textContent=s.items.length+(s.id==="madud"?" مقطعاً":(s.id==="letters"?" حرفاً":" كلمة"));
+  if(s.id==="two")b.querySelector('.n').textContent=s.items.length+" عبارة";
+  if(s.id==="three")b.querySelector('.n').textContent=s.items.length+" جملة";
+  if(s.id==="stories")b.querySelector('.n').textContent=STORIES_RAW.length+" قصص";
+  b.onclick=()=>openSection(k);
+  secBox.appendChild(b);
+});
+
+STORIES_RAW.forEach((s,k)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span class="t '+color(k*9)+'"></span><span class="n"></span>';
+  fillVocalized(b.querySelector('.t'),s.title);
+  b.querySelector('.n').textContent=(s.lines.length+(s.moral?1:0))+" جملة";
+  b.onclick=()=>openStory(k);
+  storyCards.appendChild(b);
+});
+
+/* reader state */
+let sec=null, order=[], i=0, revealed=false, haraka=[], fromStories=false;
+const stage=document.getElementById('stage');
+
+function isSequential(t){return t==="list"||t==="stories"}
+function hideAll(){[homeEl,readEl,storiesEl].forEach(el=>el.classList.remove('on'))}
+
+function openSection(k){
+  sec=SECTIONS[k];
+  if(sec.type==="storiesPick"){
+    fromStories=false;
+    hideAll();storiesEl.classList.add('on');
+    return;
+  }
+  fromStories=false;
+  const idx=sec.items.map((_,n)=>n);
+  order=isSequential(sec.type)?idx:shuffle(idx);
+  haraka=sec.items.map(()=>Math.floor(Math.random()*3));
+  i=0;revealed=false;
+  fillVocalized(document.getElementById('secTitle'),sec.title);
+  document.getElementById('readHome').textContent="الرئيسية";
+  hideAll();readEl.classList.add('on');
+  render();
+}
+function openStory(k){
+  const story=STORIES_RAW[k];
+  const items=story.lines.slice();
+  if(story.moral)items.push(story.moral);
+  sec={id:"story_"+k,title:story.title,type:"stories",items:items,moral:story.moral||"",size:"m"};
+  order=items.map((_,n)=>n);
+  i=0;revealed=false;fromStories=true;
+  fillVocalized(document.getElementById('secTitle'),story.title);
+  document.getElementById('readHome').textContent="القصص";
+  hideAll();readEl.classList.add('on');
+  render();
+}
+function goHome(){
+  if(fromStories&&readEl.classList.contains('on')){
+    fromStories=false;
+    hideAll();storiesEl.classList.add('on');
+    return;
+  }
+  fromStories=false;
+  hideAll();homeEl.classList.add('on');
+}
+
+function move(d){
+  if(!sec)return;
+  const n=i+d;
+  if(n<0)return;
+  if(n>=order.length){
+    if(isSequential(sec.type))return;
+    /* random sections: reshuffle at the end so next always gives a new random item */
+    const last=order[order.length-1];
+    let o=shuffle(sec.items.map((_,k)=>k));
+    if(o[0]===last&&o.length>1){[o[0],o[1]]=[o[1],o[0]]}
+    order=o;i=0;
+  }else i=n;
+  revealed=false;
+  render();
+}
+
+function fitText(el,maxPx,minPx){
+  let size=maxPx;el.style.fontSize=size+"px";
+  const box=stage;
+  let guard=0;
+  while(guard++<60&&size>minPx&&(el.scrollWidth>box.clientWidth-8||el.scrollHeight>box.clientHeight*0.9)){
+    size-=4;el.style.fontSize=size+"px";
+  }
+}
+
+function render(){
+  stage.innerHTML="";
+  const n=order[i];
+  const cnt=document.getElementById('count');
+  cnt.textContent=(i+1)+" / "+order.length;
+  document.getElementById('prev').disabled=(i===0);
+  document.getElementById('next').disabled=(isSequential(sec.type)&&i===order.length-1);
+  document.getElementById('extra').classList.toggle('on',sec.type==="letters"||sec.type==="madud");
+  const H=stage.clientHeight||500, W=stage.clientWidth||320;
+
+  if(sec.type==="list"){
+    const w=document.createElement('div');w.id="word";w.className=color(n);
+    fillVocalized(w,sec.items[n]);stage.appendChild(w);
+    const base=sec.size==="xl"?Math.min(W*0.34,H*0.45,200):sec.size==="l"?Math.min(W*0.24,H*0.32,140):Math.min(W*0.19,H*0.26,110);
+    fitText(w,Math.round(base),28);
+  }
+  else if(sec.type==="stories"){
+    const isMoral=!!(sec.moral&&sec.items[n]===sec.moral);
+    if(isMoral){
+      const tag=document.createElement('div');tag.id="moralTag";tag.textContent="الْعِبْرَةُ";stage.appendChild(tag);
+    }
+    const w=document.createElement('div');w.id="word";w.className=isMoral?"moral":color(n);
+    fillVocalized(w,sec.items[n]);stage.appendChild(w);
+    const base=isMoral?Math.min(W*0.16,H*0.22,88):Math.min(W*0.18,H*0.24,96);
+    fitText(w,Math.round(base),26);
+  }
+  else if(sec.type==="syl"){
+    const it=sec.items[n];
+    const row=document.createElement('div');row.id="syl";
+    it.s.forEach((sy,k)=>{const b=document.createElement('div');b.className="sb "+(k%2?"red":"blue");fillVocalized(b,sy);row.appendChild(b)});
+    stage.appendChild(row);
+    const btn=document.createElement('button');btn.className="join";btn.id="joinBtn";
+    btn.textContent=revealed?"أَخْفِ":"جَمِّعْ";btn.onclick=toggleJoin;stage.appendChild(btn);
+    const j=document.createElement('div');j.id="joined";j.className=(n%2?"red":"blue")+(revealed?" show":"");
+    fillVocalized(j,it.w);stage.appendChild(j);
+    /* size syllable boxes — كبير وواضح للطفل */
+    let size=Math.min(W*0.48,H*0.46,300);
+    const setS=s=>{row.querySelectorAll('.sb').forEach(b=>b.style.fontSize=s+"px")};
+    setS(size);let g=0;
+    while(g++<50&&size>56&&(row.scrollWidth>W-8||row.getBoundingClientRect().height>H*0.62)){size-=4;setS(size)}
+    fitText(j,Math.round(Math.min(W*0.34,H*0.26,180)),32);
+  }
+  else{ /* letters / madud */
+    const w=document.createElement('div');w.id="word";w.className=(n%2?"red":"blue");
+    fillVocalized(w,sec.type==="letters"?withVowel(LETTERS[n],HARAKAT[haraka[n]]):MADUD[n]);
+    stage.appendChild(w);
+    fitText(w,Math.round(Math.min(W*0.7,H*0.55,320)),40);
+  }
+}
+
+function toggleJoin(){
+  revealed=!revealed;
+  const j=document.getElementById('joined'),b=document.getElementById('joinBtn');
+  if(j)j.classList.toggle('show',revealed);
+  if(b){b.textContent=revealed?"أَخْفِ":"جَمِّعْ";b.classList.toggle('on',revealed)}
+}
+function reshuffle(){
+  const last=order[i];
+  let o=shuffle(sec.items.map((_,k)=>k));
+  if(o[0]===last&&o.length>1){[o[0],o[1]]=[o[1],o[0]]}
+  order=o;i=0;
+  haraka=sec.items.map(()=>Math.floor(Math.random()*3));
+  render();
+}
+
+/* swipe: نفس سلوك الملف الأصلي (السحب يميناً = التالي) */
+let x0=null,y0=null;
+readEl.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+readEl.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(dy))move(d>0?1:-1);x0=null});
+window.addEventListener('resize',()=>{if(readEl.classList.contains('on'))render()});
+</script>
+</body>
+</html>
